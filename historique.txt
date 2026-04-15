@@ -1,0 +1,167 @@
+    1  sudo docker ps
+    2  curl -fsSL https://get.docker.com -o get-docker.sh
+    3  sudo sh get-docker.sh --version 20.10.13
+    4  sudo systemctl status docker
+    5  sudo sh get-docker.sh
+    6  sudo usermod -aG docker centos
+    7  sudo systemctl start docker
+    8  sudo systemctl status docker
+    9  docker ps
+   10  cd ~/devops_keyce/"TP docker"
+   11  ls -la
+   12  cat 'TP Docker.md'
+   13  sudo curl -SL https://github.com/docker/compose/releases/download/v2.23.3/docker-compose-linux-x86_64 -o /usr/local/bin/docker-compose
+   14  docker-compose -v
+   15  cd 05_lab-5
+   16  find ~/devops_keyce -name "*lab-5*"
+   17  ls -R ~/devops_keyce | grep ":$" | sed -e 's/:$//' -e 's/[^-][^\/]*\//--/g' -e 's/^/   /'
+   18  cd ~/devops_keyce/jenkins-install/sources/docker-ressources
+   19  cat docker-compose.yml
+   20  find ~/devops_keyce -name "docker-compose.yml"
+   21  docker-compose up -d
+   22  FROM ubuntu:22.04
+   23  LABEL maintainer="training"
+   24  RUN apt-get update
+   25  RUN DEBIAN_FRONTEND=noninteractive apt-get install -y nginx git
+   26  RUN rm -Rf /var/www/html/*
+   27  RUN git clone https://github.com/diranetafen/static-website-example.git /var/www/html/
+   28  EXPOSE 80
+   29  ENTRYPOINT ["/usr/sbin/nginx", "-g", "daemon off;"]
+   30  nano Dockerfile
+   31  sudo nano Dockerfile
+   32  docker build -t mon-site-statique .
+   33  docker run -d -p 80:80 --name test-nginx mon-site-statique
+   34  mkdir webapp
+   35  sudo chown -R $USER:$USER ~/devops_keyce
+   36  mkdir webapp
+   37  cd webapp
+   38  cd ~/devops_keyce/jenkins-install/sources/docker-ressources/webapp
+   39  nano Dockerfile
+   40  cat Dockerfile
+   41  git clone https://github.com/diranetafen/static-website-example.git
+   42  docker build -t webapp:v1 
+   43  docker build -t webapp:v1 .
+   44  docker images
+   45  docker run --name webapp -d -p 80:80 webapp:v1
+   46  docker run --name webapp -d -p 8081:80 webapp:v1.
+   47  docker run --name webapp -d -p 8081:80 webapp:v1
+   48  docker run --name webapp-v2 -d -p 8082:80 webapp:v1
+   49  docker login
+   50  docker images
+   51  docker tag ID_IMAGE training/webapp:v1
+   52  docker tag 903f366647d5 training/webapp:v1
+   53  docker push training/webapp:v1
+   54  docker login
+   55  docker tag 903f366647d5 TON_PSEUDO/webapp:v1
+   56  docker tag 903f366647d5 fahim/webapp:v1
+   57  docker push fahim/webapp:v1
+   58  docker logout
+   59  docker login
+   60  docker login -u fahim
+   61  docker login -u fahim777
+   62  docker push fahim777/webapp:v1
+   63  docker tag 903f366647d5 fahim777/webapp:v1
+   64  docker push fahim777/webapp:v1
+   65  docker login -u fahim777
+   66  docker push fahim777/webapp:v1
+   67  ping -c 3 get.docker.com
+   68  docker ps
+   69  ls -la
+   70  cd devops_keyce
+   71  ls
+   72  cd Tp_jenkins
+   73  find . -iname "*jenkins*"
+   74  docker run -it --name B3_jour ubuntu
+   75  docker run -it --name B3_soir ubuntu
+   76  docker start B3_jour
+   77  docker start B3_soir
+   78  docker ps
+   79  docker network create -d bridge mon_reseau
+   80  docker network connect mon_reseau B3_jour
+   81  docker network connect mon_reseau B3_soir
+   82  docker network inspect mon_reseau
+   83  docker volume create mon_volume_temporaire
+   84  docker run -d --name B3_jour -v mon_volume_temporaire:/tmp ubuntu
+   85  docker run -d --name B3_soir -v mon_volume_temporaire:/tmp ubuntu
+   86  docker rm -f B3_jour B3_soir
+   87  docker run -d --name B3_jour --network mon_reseau -v mon_volume_temporaire:/tmp ubuntu sleep infinity
+   88  docker run -d --name B3_soir --network mon_reseau -v mon_volume_temporaire:/tmp ubuntu sleep infinity
+   89  docker exec -it B3_jour bash
+   90  echo "Bonjour" > /mnt/fichier.txt
+   91  docker exec -it B3_soir cat /mnt/fichier.txt
+   92  docker exec -it B3_jour bash
+   93  # Une fois dedans (root@f680cfbb159a:/#), tape la commande suivante :
+   94  echo "Bonjour" > /mnt/fichier.txt
+   95  # Vérifie qu'il est bien là avant de sortir
+   96  cat /mnt/fichier.txt
+   97  # Maintenant sors proprement
+   98  exit
+   99  docker ps -a
+  100  docker exec -it B3_soir cat /mnt/fichier.txt
+  101  docker exec -it B3_jour bash -c 'echo "Bonjour Fahim" > /mnt/fichier.txt'
+  102  docker exec -it B3_jour cat /mnt/fichier.txt
+  103  docker exec -it B3_soir cat /mnt/fichier.txt
+  104  # A. On supprime les deux conteneurs pour repartir sur une base saine
+  105  docker rm -f B3_jour B3_soir
+  106  # B. On les relance en s'assurant que les DEUX utilisent exactement le même volume
+  107  docker run -d --name B3_jour -v mon_volume_persistant:/mnt ubuntu sleep infinity
+  108  docker run -d --name B3_soir -v mon_volume_persistant:/mnt ubuntu sleep infinity
+  109  # C. On refait le test de partage
+  110  docker exec B3_jour bash -c 'echo "Partage reussi" > /mnt/test.txt'
+  111  docker exec B3_soir cat /mnt/test.txt
+  112  docker inspect B3_jour --format '{{ .Mounts }}'
+  113  docker inspect B3_soir --format '{{ .Mounts }}'
+  114  # Écriture depuis B3_jour
+  115  docker exec B3_jour bash -c 'echo "Le partage fonctionne enfin !" > /mnt/final.txt'
+  116  # Lecture depuis B3_soir
+  117  docker exec B3_soir cat /mnt/final.txt
+  118  docker ps -a --filter "name=jenkins"
+  119  docker run -d -p 8080:8080 -p 50000:50000 --name jenkins-install_jenkins_1 -v jenkins_home:/var/jenkins_home jenkins/jenkins:lts
+  120  docker exec jenkins-install_jenkins_1 cat /var/jenkins_home/secrets/initialAdminPassword
+  121  sudo docker exec -it -u root jenkins-install_jenkins_1 bash
+  122  sudo chmod 666 /var/run/docker.sock
+  123  sudo docker exec -u root jenkins-install_jenkins_1 usermod -aG docker jenkins
+  124  docker rm -f jenkins-install_jenkins_1
+  125  docker run -d -p 8080:8080 -p 50000:50000 --name jenkins-install_jenkins_1 -v jenkins_home:/var/jenkins_home -v /var/run/docker.sock:/var/run/docker.sock jenkins/jenkins:lts
+  126  # Donne les droits sur le socket
+  127  sudo chmod 666 /var/run/docker.sock
+  128  # Donne les droits à l'utilisateur jenkins à l'intérieur
+  129  docker exec -u root jenkins-install_jenkins_1 usermod -aG docker jenkins
+  130  docker exec -u root jenkins-install_jenkins_1 groupadd -f docker
+  131  docker exec -u root jenkins-install_jenkins_1 usermod -aG docker jenkins
+  132  docker restart jenkins-install_jenkins_1
+  133  docker exec -u root jenkins-install_jenkins_1 apt-get update
+  134  docker exec -u root jenkins-install_jenkins_1 apt-get install -y docker.io
+  135  docker ps -a
+  136  docker start jenkins-install_jenkins_1
+  137  sudo chmod 666 /var/run/docker.sock
+  138  docker exec -u root jenkins-install_jenkins_1 apt-get update && docker exec -u root jenkins-install_jenkins_1 apt-get install -y docker.io
+  139  # Donne les droits sur le socket au niveau de l'hôte
+  140  sudo chmod 666 /var/run/docker.sock
+  141  # Ajoute l'utilisateur jenkins au groupe docker dans le conteneur
+  142  docker exec -u root jenkins-install_jenkins_1 usermod -aG docker jenkins
+  143  mkdir tp1-docker
+  144  cd tp1-docker
+  145  code .
+  146  cd ~
+  147  mkdir CC1_Conduite_Projet
+  148  cd CC1_Conduite_Projet
+  149  code .
+  150  docker build -t fahim-flask-app .
+  151  docker tag fahim-flask-app votre_pseudo/fahim-flask-app:latest
+  152  docker login
+  153  docker push votre_pseudo/fahim-flask-app:latest
+  154  docker logout
+  155  docker login
+  156  docker tag fahim-flask-app VOTRE_PSEUDO/fahim-flask-app:latest
+  157  docker tag fahim-flask-app votrepseudo/fahim-flask-app:latest
+  158  docker push votrepseudo/fahim-flask-app:latest
+  159  # 1. On s'assure que vous êtes bien connecté
+  160  docker login
+  161  # 2. On tague l'image avec votre vrai nom de compte
+  162  docker tag fahim-flask-app votre_identifiant_reel/fahim-flask-app:latest
+  163  # 3. On pousse l'image vers votre compte
+  164  docker push votre_identifiant_reel/fahim-flask-app:latest
+  165  docker tag fahim-flask-app fahim777/fahim-flask-app:latest
+  166  docker push fahim777/fahim-flask-app:latest
+  167  history > historique.txt
